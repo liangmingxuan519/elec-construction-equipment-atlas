@@ -277,6 +277,7 @@ dialog .detail-models { min-height: 0; overflow-y: auto; list-style: none; paddi
         <div>
           <h3 id="catalogue-title" tabindex="-1"></h3>
           <p class="catalogue-count" id="catalogue-count" role="status"></p>
+          <p class="catalogue-count">Models are ranked by the number of reported parameters in their most complete edition.</p>
         </div>
         <label class="brand-control">Brand <select id="catalogue-brand"></select></label>
         <a href="#categories" class="back-to-categories">Categories</a>
@@ -444,7 +445,13 @@ function modelRows(model) {
 function renderCatalogue() {
   const {label, models} = catalogue[activeCategory];
   const brand = brandSelect.value;
-  const selected = brand ? models.filter((model) => model.brand === brand) : models;
+  const selected = models.filter((model) => !brand || model.brand === brand)
+    .map((model) => ({
+      ...model,
+      records: [...model.records].sort((a, b) => b.parameters.length - a.parameters.length),
+    }))
+    .sort((a, b) => b.records[0].parameters.length - a.records[0].parameters.length
+      || a.model.localeCompare(b.model, "en", {numeric: true}));
   const nBrands = new Set(selected.map((model) => model.brand)).size;
   const nRecords = selected.reduce((total, model) => total + model.records.length, 0);
   resultsTitle.textContent = label;
